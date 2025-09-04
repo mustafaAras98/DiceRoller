@@ -1,0 +1,30 @@
+import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
+import React, { ReactNode } from 'react';
+import { Dimensions, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
+
+type AppLayoutProps = {
+  children: ReactNode;
+};
+
+const AppLayout = ({ children }: AppLayoutProps) => {
+  return (
+    <View className="flex-1">
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Rect x={0} y={0} width={screenWidth} height={screenHeight}>
+          <RadialGradient
+            c={vec(screenWidth / 2, screenHeight / 2)}
+            r={Math.max(screenWidth, screenHeight) * 0.7}
+            colors={['#cf6f10', '#6a1eb1', '#33075c']}
+            positions={[0.1, 0.75, 1]}
+          />
+        </Rect>
+      </Canvas>
+      <SafeAreaView className="flex-1">{children}</SafeAreaView>
+    </View>
+  );
+};
+
+export default AppLayout;
