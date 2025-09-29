@@ -1,7 +1,8 @@
-import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
 
