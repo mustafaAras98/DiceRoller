@@ -1,13 +1,14 @@
-import React, { ReactNode } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { Dimensions, ImageBackground, StyleSheet, View } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
 
 type AppLayoutProps = {
-  children: ReactNode;
+  children: React.ReactNode;
 };
 
 const AppLayout = ({ children }: AppLayoutProps) => {
@@ -19,10 +20,16 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             c={vec(screenWidth / 2, screenHeight / 2)}
             r={Math.max(screenWidth, screenHeight) * 0.7}
             colors={['#cf6f10', '#6a1eb1', '#33075c']}
-            positions={[0.1, 0.75, 1]}
+            positions={[0.1, 0.6, 1]}
           />
         </Rect>
       </Canvas>
+      <ImageBackground
+        source={require('../../assets/Background.png')}
+        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
+        imageStyle={{ opacity: 0.7 }}
+      ></ImageBackground>
       <SafeAreaView className="flex-1">{children}</SafeAreaView>
     </View>
   );
