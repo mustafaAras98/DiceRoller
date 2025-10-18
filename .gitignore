@@ -40,3 +40,5 @@ yarn-error.*
 .idea/
 
 app-example
+yarn.lock
+
