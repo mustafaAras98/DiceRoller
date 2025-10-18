@@ -1,5 +1,4 @@
 import { BufferGeometry } from 'three';
-import { DiceTexture } from './dice.textures';
 
 export enum DiceType {
   D2 = 'D2',
@@ -22,7 +21,7 @@ export interface BaseDiceModel {
   size: number;
   color: string;
   numberColor: string;
-  texture?: DiceTexture;
+  texture?: TextureSet;
   edgeColor?: string;
   weight?: number;
   bounce?: number;

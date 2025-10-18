@@ -3,7 +3,12 @@ import { Dimensions, ImageBackground, StyleSheet, View } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
+import {
+  RadialGradient,
+  Rect,
+  Canvas as SkiaCanvas,
+  vec,
+} from '@shopify/react-native-skia';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
 
@@ -14,7 +19,7 @@ type AppLayoutProps = {
 const AppLayout = ({ children }: AppLayoutProps) => {
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Canvas style={StyleSheet.absoluteFill}>
+      <SkiaCanvas style={StyleSheet.absoluteFill}>
         <Rect x={0} y={0} width={screenWidth} height={screenHeight}>
           <RadialGradient
             c={vec(screenWidth / 2, screenHeight / 2)}
@@ -23,7 +28,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             positions={[0.1, 0.6, 1]}
           />
         </Rect>
-      </Canvas>
+      </SkiaCanvas>
       <ImageBackground
         source={require('../../assets/Background.png')}
         resizeMode="cover"
