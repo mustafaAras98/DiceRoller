@@ -1,50 +1,48 @@
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { LayoutRectangle, View } from 'react-native';
 
-import { DiceAddMenuOverlay } from '../components/DiceAddMenuOverlay';
-import { DiceGrid } from '../components/DiceGrid';
+import DiceAddMenuOverlay from '../components/DiceAddMenuItem/DiceAddMenuOverlay';
+import DiceGrid from '../components/DiceGrid';
+
+import { getDefaultSizeForDiceType } from '../constants/dice.constants';
 import { createDice } from '../lib/factories/dice.factory';
-import { DiceType } from '../lib/models/dice.model';
-import { DiceTextures } from '../lib/models/dice.textures';
+import { DiceModel, DiceType } from '../lib/models/dice.model';
 
 export default function Index() {
-  const getRandomColor = () =>
-    [
-      '#ffffff',
-      '#ff0000',
-      '#00ff00',
-      '#0000ff',
-      '#ffff00',
-      '#ff00ff',
-      '#00ffff',
-      '#ffa500',
-    ][Math.floor(Math.random() * 8)];
+  const [topBarSize, setTopBarSize] = useState<LayoutRectangle>({
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  });
 
-  const getRandomTexture = () =>
-    ['marble', 'fire', 'emerald', 'wood'][Math.floor(Math.random() * 4)];
-
-  const getRandomDiceType = (): DiceType =>
-    ['D2', 'D4', 'D6', 'D20'][Math.floor(Math.random() * 4)] as DiceType;
+  const [gridSize, setGridSize] = useState<LayoutRectangle>({
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  });
 
   const [dices, setDices] = useState(() => [
     createDice({
-      type: DiceType[getRandomDiceType() as DiceType],
-      size: 0.5,
-      color: '#ffffff',
-      texture: DiceTextures[getRandomTexture()],
-      metalness: 0.0,
-      roughness: 0.0,
-      numberColor: getRandomColor(),
+      type: DiceType.D6,
+      size: getDefaultSizeForDiceType(DiceType.D6),
     }),
   ]);
 
-  const handleAddDiceFromMenu = useCallback((diceType: string) => {
+  const handleAddDiceFromMenu = useCallback((diceType: DiceType) => {
     const newDice = createDice({
-      type: DiceType[diceType as DiceType],
+      type: DiceType[diceType],
+      size: getDefaultSizeForDiceType(diceType),
+    });
+    setDices((prev) => [...prev, newDice]);
+  }, []);
+
+  const handleAddCustomDice = useCallback((config: DiceModel) => {
+    const { id, ...rest } = config;
+    const newDice = createDice({
+      ...rest,
       size: 0.6,
-      color: '#ffffff',
-      texture: DiceTextures.marble,
-      numberColor: '#000000',
     });
     setDices((prev) => [...prev, newDice]);
   }, []);
@@ -56,12 +54,34 @@ export default function Index() {
     });
   }, []);
 
+  const handleDicesUpdate = (updatedDices: DiceModel[]) => {
+    setDices(updatedDices);
+  };
+
   return (
-    <View className="flex-1 justify-center items-center">
-      <View className="w-full h-1/6 justify-center items-center">
-        <DiceAddMenuOverlay onAddDice={handleAddDiceFromMenu} />
+    <View className="w-full h-full justify-center items-center">
+      <View
+        onLayout={(e) => setTopBarSize(e.nativeEvent.layout)}
+        className="h-[15%] w-full"
+      >
+        <DiceAddMenuOverlay
+          parentSize={topBarSize}
+          onAddDice={handleAddDiceFromMenu}
+          onAddCustomDice={handleAddCustomDice}
+        />
       </View>
-      <DiceGrid dices={dices} onRemoveDice={handleRemoveDice} />
+      <View
+        onLayout={(e) => setGridSize(e.nativeEvent.layout)}
+        className={`h-[85%] w-full justify-center items-center`}
+      >
+        <DiceGrid
+          height={gridSize.height}
+          width={gridSize.width}
+          dices={dices}
+          onRemoveDice={handleRemoveDice}
+          onDicesUpdate={handleDicesUpdate}
+        />
+      </View>
     </View>
   );
 }

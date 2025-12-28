@@ -1,7 +1,8 @@
 import { Canvas as ThreeCanvas } from '@react-three/fiber/native';
 import { memo, useMemo } from 'react';
 
-import { DynamicDice } from './Dice/DynamicDice';
+import { DiceStatus } from '../constants/dice.constants';
+import DynamicDice from './Dice/DynamicDice';
 
 interface DiceGridSingleCanvasProps {
   dices: any[];
@@ -11,9 +12,9 @@ interface DiceGridSingleCanvasProps {
   canvasHeight: number;
 }
 
-const CAMERA_Z = 10;
-const BASE_FOV = 50;
-const DICE_SCALE_RATIO = 0.7;
+const cameraZ = 10;
+const baseFov = 50;
+const diceScaleRatio = 0.7;
 
 export const DiceGridSingleCanvas = memo(
   ({
@@ -24,15 +25,15 @@ export const DiceGridSingleCanvas = memo(
     canvasHeight,
   }: DiceGridSingleCanvasProps) => {
     const worldDimensions = useMemo(() => {
-      const vFov = (BASE_FOV * Math.PI) / 180;
-      const worldHeight = 2 * Math.tan(vFov / 2) * CAMERA_Z;
+      const vFov = (baseFov * Math.PI) / 180;
+      const worldHeight = 2 * Math.tan(vFov / 2) * cameraZ;
       const aspect = canvasWidth / canvasHeight;
-      const worldWidth = worldHeight * aspect;
+      const worldWidth = worldHeight * aspect * 0.98;
 
       const cellWorldWidth = worldWidth / cols;
       const cellWorldHeight = worldHeight / rows;
       const diceScale =
-        Math.min(cellWorldWidth, cellWorldHeight) * DICE_SCALE_RATIO;
+        Math.min(cellWorldWidth, cellWorldHeight) * diceScaleRatio;
 
       return {
         worldWidth,
@@ -64,25 +65,37 @@ export const DiceGridSingleCanvas = memo(
 
     return (
       <ThreeCanvas
-        camera={{ position: [0, 0, CAMERA_Z], fov: BASE_FOV }}
+        style={{ zIndex: 20, pointerEvents: 'none' }}
+        camera={{ position: [0, 0, cameraZ], fov: baseFov }}
         gl={{ antialias: true }}
       >
         <ambientLight intensity={1.3} />
         <directionalLight position={[10, 10, 10]} intensity={0.8} />
 
-        {dicePositions.map(({ id, position, dice }) => (
-          <group
-            key={id}
-            position={position}
-            scale={[
-              worldDimensions.diceScale,
-              worldDimensions.diceScale,
-              worldDimensions.diceScale,
-            ]}
-          >
-            <DynamicDice diceConfig={dice} />
-          </group>
-        ))}
+        {dicePositions.map(({ id, position, dice }) => {
+          const status = dice.isRolling
+            ? DiceStatus.Rolling
+            : dice.rolledNumber
+            ? DiceStatus.Idle
+            : DiceStatus.Rotating;
+          return (
+            <group
+              key={id}
+              position={position}
+              scale={[
+                worldDimensions.diceScale,
+                worldDimensions.diceScale,
+                worldDimensions.diceScale,
+              ]}
+            >
+              <DynamicDice
+                diceConfig={dice}
+                status={status}
+                targetNumber={dice.rolledNumber}
+              />
+            </group>
+          );
+        })}
       </ThreeCanvas>
     );
   },

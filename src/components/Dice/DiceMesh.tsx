@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 
 import { useTexture } from '@react-three/drei/native';
-import { useFrame } from '@react-three/fiber/native';
+
+import type { Mesh } from 'three';
 import {
   ClampToEdgeWrapping,
   Float32BufferAttribute,
   LinearFilter,
-  Mesh,
   Texture,
 } from 'three';
+
 import { DiceModel, DiceType } from '../../lib/models/dice.model';
 
 const createDiceTriangleUvs = (diceType: DiceType, sides: number) => {
@@ -111,14 +112,6 @@ const DiceMesh = ({ dice }: { dice: DiceModel }) => {
     }
   }, [dice.type, dice.sides]);
 
-  useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 0.5;
-      meshRef.current.rotation.y += delta * 0.5;
-      meshRef.current.rotation.z += delta * 0.5;
-    }
-  });
-
   return (
     <mesh ref={meshRef} geometry={dice.geometry} scale={dice.size} castShadow>
       {finalLoadedTextures.map((texture, i) => (
@@ -136,4 +129,4 @@ const DiceMesh = ({ dice }: { dice: DiceModel }) => {
   );
 };
 
-export default DiceMesh;
+export default React.memo(DiceMesh);

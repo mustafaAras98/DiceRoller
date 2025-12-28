@@ -28,6 +28,8 @@ export interface BaseDiceModel {
   friction?: number;
   metalness?: number;
   roughness?: number;
+  rolledNumber?: number;
+  isRolling?: boolean;
 }
 
 export type DicePreset = {
@@ -39,3 +41,7 @@ export type DicePreset = {
 };
 
 export type DiceModel = BaseDiceModel & DicePreset;
+
+export const rollDice = (dice: DiceModel): number => {
+  return Math.floor(Math.random() * dice.sides) + 1;
+};
