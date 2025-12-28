@@ -21,9 +21,9 @@ export function createDice(
   const preset = DicePresets[type];
 
   const defaults: Omit<BaseDiceModel, 'id'> = {
-    size: 1,
+    size: 0.6,
     color: '#ffffff',
-    numberColor: '#ffffff',
+    numberColor: '#000000',
     edgeColor: undefined,
     weight: 1,
     bounce: 0.5,

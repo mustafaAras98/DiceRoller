@@ -1,39 +1,73 @@
-import { memo, useMemo } from 'react';
-import { Dimensions, View } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 
-import { DiceModel } from '../lib/models/dice.model';
+import { DiceModel, rollDice } from '../lib/models/dice.model';
+
 import { DiceGridOverlay } from './DiceGridOverlay';
 import { DiceGridSingleCanvas } from './DiceGridSingleCanvas';
 
-const { width, height } = Dimensions.get('window');
-
 interface DiceGridProps {
+  height: number;
+  width: number;
   dices: DiceModel[];
   onRemoveDice: (index: number) => void;
+  onDicesUpdate?: (dices: DiceModel[]) => void;
 }
 
-export const DiceGrid = memo(({ dices, onRemoveDice }: DiceGridProps) => {
-  const { rows, cols } = useMemo(() => {
-    if (dices.length === 0) return { rows: 0, cols: 0 };
-    const cols = Math.ceil(Math.sqrt(dices.length));
-    const rows = Math.ceil(dices.length / cols);
-    return { rows, cols };
-  }, [dices.length]);
+const DiceGrid = memo(
+  ({ height, width, dices, onRemoveDice, onDicesUpdate }: DiceGridProps) => {
+    const { rows, cols } = useMemo(() => {
+      if (dices.length === 0) return { rows: 0, cols: 0 };
+      const cols = Math.ceil(Math.sqrt(dices.length));
+      const rows = Math.ceil(dices.length / cols);
+      return { rows, cols };
+    }, [dices.length]);
 
-  const dimensions = useMemo(
-    () => ({
-      canvasWidth: width * 0.9,
-      canvasHeight: height * 0.8,
-    }),
-    [],
-  );
+    const handleRollAll = useCallback(() => {
+      const startRollingDices = dices.map((dice) => ({
+        ...dice,
+        isRolling: true,
+        rolledNumber: undefined,
+      }));
 
-  return (
-    <View className="flex-1 justify-end">
+      onDicesUpdate?.(startRollingDices);
+
+      setTimeout(() => {
+        const finalDices = startRollingDices.map((dice) => ({
+          ...dice,
+          isRolling: false,
+          rolledNumber: rollDice(dice),
+        }));
+        onDicesUpdate?.(finalDices);
+      }, 100);
+    }, [dices, onDicesUpdate]);
+
+    const handleRollSingle = useCallback(
+      (index: number) => {
+        const startRollingDices = dices.map((dice, i) =>
+          i === index
+            ? { ...dice, isRolling: true, rolledNumber: undefined }
+            : dice,
+        );
+        onDicesUpdate?.(startRollingDices);
+
+        setTimeout(() => {
+          const finalDices = startRollingDices.map((dice, i) =>
+            i === index
+              ? { ...dice, isRolling: false, rolledNumber: rollDice(dice) }
+              : dice,
+          );
+          onDicesUpdate?.(finalDices);
+        }, 100);
+      },
+      [dices, onDicesUpdate],
+    );
+
+    return (
       <View
         style={{
-          width: dimensions.canvasWidth,
-          height: dimensions.canvasHeight,
+          width: width,
+          height: height,
           position: 'relative',
         }}
       >
@@ -41,18 +75,30 @@ export const DiceGrid = memo(({ dices, onRemoveDice }: DiceGridProps) => {
           dices={dices}
           rows={rows}
           cols={cols}
-          canvasWidth={dimensions.canvasWidth}
-          canvasHeight={dimensions.canvasHeight}
+          canvasWidth={width}
+          canvasHeight={height * 0.85}
           onRemoveDice={onRemoveDice}
+          onRollSingle={handleRollSingle}
         />
         <DiceGridSingleCanvas
           dices={dices}
           rows={rows}
           cols={cols}
-          canvasWidth={dimensions.canvasWidth}
-          canvasHeight={dimensions.canvasHeight}
+          canvasWidth={width}
+          canvasHeight={height * 0.85}
         />
+        {dices.length > 0 && (
+          <TouchableOpacity
+            onPress={handleRollAll}
+            className="bg-primary rounded-lg justify-center items-center self-center w-1/2"
+            style={{ height: height * 0.1 }}
+          >
+            <Text className="text-white font-bold text-lg">Roll All</Text>
+          </TouchableOpacity>
+        )}
       </View>
-    </View>
-  );
-});
+    );
+  },
+);
+
+export default React.memo(DiceGrid);

@@ -1,13 +1,15 @@
 import { memo, useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { DiceModel } from '../lib/models/dice.model';
 
 interface DiceGridOverlayProps {
-  dices: any[];
+  dices: DiceModel[];
   rows: number;
   cols: number;
   canvasWidth: number;
   canvasHeight: number;
   onRemoveDice: (index: number) => void;
+  onRollSingle?: (index: number) => void;
 }
 
 const MARGIN_RATIO = 0.05;
@@ -20,6 +22,7 @@ export const DiceGridOverlay = memo(
     canvasWidth,
     canvasHeight,
     onRemoveDice,
+    onRollSingle,
   }: DiceGridOverlayProps) => {
     const cellDimensions = useMemo(
       () => ({
@@ -29,12 +32,15 @@ export const DiceGridOverlay = memo(
       [canvasWidth, canvasHeight, rows, cols],
     );
 
-    const shouldShowRemoveButton = dices.length >= 2;
-
     return (
       <View
         style={{
           position: 'absolute',
+          width: canvasWidth,
+          height: canvasHeight,
+          top: 0,
+          left: 0,
+          zIndex: 10,
         }}
         pointerEvents="box-none"
       >
@@ -55,17 +61,25 @@ export const DiceGridOverlay = memo(
                 width: cellDimensions.cellWidth - marginX,
                 height: cellDimensions.cellHeight - marginY,
               }}
-              className="justify-end items-center bg-black/20 pb-2"
               pointerEvents="box-none"
+              className="justify-end items-center bg-black/20 pb-2"
             >
-              {shouldShowRemoveButton && (
-                <Pressable
-                  onPress={() => onRemoveDice(index)}
-                  className="px-2 py-1 rounded bg-black/60 active:opacity-70"
+              {onRollSingle && (
+                <TouchableOpacity
+                  className="absolute bg-accent/50 w-8 aspect-square top-0 left-0 justify-center items-center rounded-full"
+                  hitSlop={20}
+                  onPress={() => onRollSingle(index)}
+                  disabled={dice.isRolling}
                 >
-                  <Text className="text-xs text-textPrimary">Remove</Text>
-                </Pressable>
+                  <Text className="text-white text-lg font-bold">🎲</Text>
+                </TouchableOpacity>
               )}
+              <Pressable
+                onPress={() => onRemoveDice(index)}
+                className="absolute w-8 aspect-square bg-red-500/90 right-0 top-0 rounded-full justify-center items-center"
+              >
+                <Text className="text-white text-lg font-bold">x</Text>
+              </Pressable>
             </View>
           );
         })}

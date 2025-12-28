@@ -1,14 +1,11 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 
 import { useTexture } from '@react-three/drei/native';
-import { useFrame } from '@react-three/fiber/native';
 import { Asset } from 'expo-asset';
-import { ClampToEdgeWrapping, LinearFilter, Mesh } from 'three';
+import { ClampToEdgeWrapping, LinearFilter } from 'three';
 import { DiceModel } from '../../lib/models/dice.model';
 
 const DiceMeshBackground = ({ dice }: { dice: DiceModel }) => {
-  const meshRef = useRef<Mesh>(null);
-
   const textureUrls = useMemo(() => {
     if (!dice.texture) {
       return ['', '', '', '', '', ''];
@@ -82,16 +79,8 @@ const DiceMeshBackground = ({ dice }: { dice: DiceModel }) => {
       });
     }, [loadedTextures, hasValidTextures, textureUrls]);
 
-  useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 0.5;
-      meshRef.current.rotation.y += delta * 0.5;
-      meshRef.current.rotation.z += delta * 0.5;
-    }
-  });
-
   return (
-    <mesh ref={meshRef} geometry={dice.geometry} scale={dice.size} castShadow>
+    <mesh geometry={dice.geometry} scale={dice.size} castShadow>
       <meshStandardMaterial
         map={colorMap}
         normalMap={normalMap}
@@ -109,4 +98,4 @@ const DiceMeshBackground = ({ dice }: { dice: DiceModel }) => {
   );
 };
 
-export default DiceMeshBackground;
+export default React.memo(DiceMeshBackground);
