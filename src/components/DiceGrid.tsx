@@ -6,6 +6,8 @@ import { DiceModel, rollDice } from '../lib/models/dice.model';
 import { DiceGridOverlay } from './DiceGridOverlay';
 import { DiceGridSingleCanvas } from './DiceGridSingleCanvas';
 
+import { useAudioPlayer } from 'expo-audio';
+
 interface DiceGridProps {
   height: number;
   width: number;
@@ -16,6 +18,13 @@ interface DiceGridProps {
 
 const DiceGrid = memo(
   ({ height, width, dices, onRemoveDice, onDicesUpdate }: DiceGridProps) => {
+    const rollSingleDiceSound = useAudioPlayer(
+      require('../assets/Sounds/singleDice.mp3'),
+    );
+    const rollMultipleDiceSound = useAudioPlayer(
+      require('../assets/Sounds/multipleDice.mp3'),
+    );
+
     const { rows, cols } = useMemo(() => {
       if (dices.length === 0) return { rows: 0, cols: 0 };
       const cols = Math.ceil(Math.sqrt(dices.length));
@@ -23,7 +32,24 @@ const DiceGrid = memo(
       return { rows, cols };
     }, [dices.length]);
 
+    const isAnyRolling = useMemo(() => {
+      return dices.some((dice) => dice.isRolling);
+    }, [dices]);
+
+    const handleRemoveDiceWrapper = useCallback(
+      (index: number) => {
+        if (isAnyRolling) return;
+        onRemoveDice(index);
+      },
+      [isAnyRolling, onRemoveDice],
+    );
+
     const handleRollAll = useCallback(() => {
+      if (isAnyRolling) return;
+
+      rollMultipleDiceSound.seekTo(0);
+      rollMultipleDiceSound.play();
+
       const startRollingDices = dices.map((dice) => ({
         ...dice,
         isRolling: true,
@@ -37,16 +63,27 @@ const DiceGrid = memo(
           ...dice,
           isRolling: false,
           rolledNumber: rollDice(dice),
+          rollId: (dice.rollId || 0) + 1,
         }));
         onDicesUpdate?.(finalDices);
-      }, 100);
-    }, [dices, onDicesUpdate]);
+      }, 500);
+    }, [dices, onDicesUpdate, isAnyRolling, rollMultipleDiceSound]);
 
     const handleRollSingle = useCallback(
-      (index: number) => {
+      async (index: number) => {
+        if (isAnyRolling) return;
+
+        rollSingleDiceSound.seekTo(0);
+        rollSingleDiceSound.play();
+
         const startRollingDices = dices.map((dice, i) =>
           i === index
-            ? { ...dice, isRolling: true, rolledNumber: undefined }
+            ? {
+                ...dice,
+                isRolling: true,
+                rolledNumber: undefined,
+                rollId: (dice.rollId || 0) + 1,
+              }
             : dice,
         );
         onDicesUpdate?.(startRollingDices);
@@ -60,7 +97,7 @@ const DiceGrid = memo(
           onDicesUpdate?.(finalDices);
         }, 100);
       },
-      [dices, onDicesUpdate],
+      [dices, onDicesUpdate, isAnyRolling, rollSingleDiceSound],
     );
 
     return (
@@ -77,7 +114,7 @@ const DiceGrid = memo(
           cols={cols}
           canvasWidth={width}
           canvasHeight={height * 0.85}
-          onRemoveDice={onRemoveDice}
+          onRemoveDice={handleRemoveDiceWrapper}
           onRollSingle={handleRollSingle}
         />
         <DiceGridSingleCanvas
@@ -90,8 +127,9 @@ const DiceGrid = memo(
         {dices.length > 0 && (
           <TouchableOpacity
             onPress={handleRollAll}
+            disabled={isAnyRolling}
             className="bg-primary rounded-lg justify-center items-center self-center w-1/2"
-            style={{ height: height * 0.1 }}
+            style={{ height: height * 0.1, opacity: isAnyRolling ? 0.6 : 1 }}
           >
             <Text className="text-white font-bold text-lg">Roll All</Text>
           </TouchableOpacity>

@@ -18,7 +18,7 @@ const DicePreview = React.memo(({ config }: { config: DiceModel }) => {
         enableZoom={false}
         enablePan={false}
       />
-      <DynamicDice diceConfig={config} status={DiceStatus.Idle} />
+      <DynamicDice diceConfig={config} status={DiceStatus.Rotating} />
     </ThreeCanvas>
   );
 });

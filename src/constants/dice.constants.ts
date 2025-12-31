@@ -23,7 +23,7 @@ export type DiceStatusType = 'idle' | 'rotating' | 'rolling';
 
 export const DiceRotationSpeed = {
   [DiceStatus.Idle]: 0,
-  [DiceStatus.Rotating]: 0,
+  [DiceStatus.Rotating]: 0.4,
   [DiceStatus.Rolling]: 0,
 };
 
