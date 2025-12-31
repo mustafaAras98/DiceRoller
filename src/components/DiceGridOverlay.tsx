@@ -74,12 +74,14 @@ export const DiceGridOverlay = memo(
                   <Text className="text-white text-lg font-bold">🎲</Text>
                 </TouchableOpacity>
               )}
-              <Pressable
-                onPress={() => onRemoveDice(index)}
-                className="absolute w-8 aspect-square bg-red-500/90 right-0 top-0 rounded-full justify-center items-center"
-              >
-                <Text className="text-white text-lg font-bold">x</Text>
-              </Pressable>
+              {dices.length > 1 && (
+                <Pressable
+                  onPress={() => onRemoveDice(index)}
+                  className="absolute w-8 aspect-square bg-red-500/90 right-0 top-0 rounded-full justify-center items-center"
+                >
+                  <Text className="text-white text-lg font-bold">x</Text>
+                </Pressable>
+              )}
             </View>
           );
         })}

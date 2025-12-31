@@ -30,6 +30,7 @@ export interface BaseDiceModel {
   roughness?: number;
   rolledNumber?: number;
   isRolling?: boolean;
+  rollId?: number;
 }
 
 export type DicePreset = {

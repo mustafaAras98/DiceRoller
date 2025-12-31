@@ -73,11 +73,14 @@ export const DiceGridSingleCanvas = memo(
         <directionalLight position={[10, 10, 10]} intensity={0.8} />
 
         {dicePositions.map(({ id, position, dice }) => {
-          const status = dice.isRolling
-            ? DiceStatus.Rolling
-            : dice.rolledNumber
-            ? DiceStatus.Idle
-            : DiceStatus.Rotating;
+          let status;
+          if (dice.isRolling) {
+            status = DiceStatus.Rolling;
+          } else if (dice.rolledNumber !== undefined) {
+            status = DiceStatus.Idle;
+          } else {
+            status = DiceStatus.Rotating;
+          }
           return (
             <group
               key={id}
