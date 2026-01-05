@@ -4,6 +4,7 @@ import { LayoutRectangle, View } from 'react-native';
 import DiceAddMenuOverlay from '../components/DiceAddMenuItem/DiceAddMenuOverlay';
 import DiceGrid from '../components/DiceGrid';
 
+import SoundButton from '../components/SoundButton/SoundButton';
 import { getDefaultSizeForDiceType } from '../constants/dice.constants';
 import { createDice } from '../lib/factories/dice.factory';
 import { DiceModel, DiceType } from '../lib/models/dice.model';
@@ -30,7 +31,10 @@ export default function Index() {
     }),
   ]);
 
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const handleAddDiceFromMenu = useCallback((diceType: DiceType) => {
+    setIsMenuOpen(false);
     const newDice = createDice({
       type: DiceType[diceType],
       size: getDefaultSizeForDiceType(diceType),
@@ -39,6 +43,7 @@ export default function Index() {
   }, []);
 
   const handleAddCustomDice = useCallback((config: DiceModel) => {
+    setIsMenuOpen(false);
     const { id, ...rest } = config;
     const newDice = createDice({
       ...rest,
@@ -57,6 +62,9 @@ export default function Index() {
   const handleDicesUpdate = (updatedDices: DiceModel[]) => {
     setDices(updatedDices);
   };
+  const handleToggleMenu = useCallback((newState: boolean) => {
+    setIsMenuOpen(newState);
+  }, []);
 
   return (
     <View className="w-full h-full justify-center items-center">
@@ -64,10 +72,12 @@ export default function Index() {
         onLayout={(e) => setTopBarSize(e.nativeEvent.layout)}
         className="h-[15%] w-full"
       >
+        <SoundButton parentSize={topBarSize} isMenuOpen={isMenuOpen} />
         <DiceAddMenuOverlay
           parentSize={topBarSize}
           onAddDice={handleAddDiceFromMenu}
           onAddCustomDice={handleAddCustomDice}
+          onToggle={handleToggleMenu}
         />
       </View>
       <View
