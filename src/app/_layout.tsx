@@ -3,10 +3,14 @@ import AppLayout from '../components/AppLayout/AppLayout';
 
 import '../../global.css';
 
+import { AudioProvider } from '../context/AudioContext';
+
 export default function RootLayout() {
   return (
-    <AppLayout>
-      <Slot />
-    </AppLayout>
+    <AudioProvider>
+      <AppLayout>
+        <Slot />
+      </AppLayout>
+    </AudioProvider>
   );
 }

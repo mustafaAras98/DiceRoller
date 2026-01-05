@@ -42,12 +42,14 @@ interface DiceAddMenuOverlayProps {
   onAddDice: (type: DiceType) => void;
   onAddCustomDice: (config: DiceModel) => void;
   parentSize: { width: number; height: number };
+  onToggle?: (isOpen: boolean) => void;
 }
 
 const DiceAddMenuOverlay = ({
   onAddDice,
   onAddCustomDice,
   parentSize,
+  onToggle,
 }: DiceAddMenuOverlayProps) => {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [isOpen, setIsOpen] = useState(false);
@@ -66,6 +68,7 @@ const DiceAddMenuOverlay = ({
   const toggleMenu = useCallback(() => {
     const newState = !isOpen;
     setIsOpen(newState);
+    onToggle?.(newState);
 
     menuProgress.value = withTiming(newState ? 1 : 0, {
       duration: animationConfig.duration,
