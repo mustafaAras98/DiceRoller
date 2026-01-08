@@ -47,6 +47,11 @@ const defaultColors = {
   gradientColors: ['#2e080d', '#7d1f09'],
 };
 
+const modalWidth = screenWidth * 0.9;
+const modalHeight = screenHeight * 0.6;
+const itemSize = (modalWidth * 0.7) / (diceAddMenuItems.length - 1);
+const menuHeight = modalHeight / 8;
+
 interface AddCustomDiceModalProps {
   onClose: () => void;
   onConfirm: (config: DiceModel) => void;
@@ -61,8 +66,7 @@ const AddCustomDiceModal = ({
   const scale = useSharedValue(0.5);
   const opacity = useSharedValue(0);
 
-  const modalWidth = screenWidth * 0.9;
-  const modalHeight = screenHeight * 0.6;
+  const [showPreview, setShowPreview] = useState(false);
 
   const [selectedTexture, setSelectedTexture] = useState<string>(
     diceTextureOptions[0].value,
@@ -77,11 +81,13 @@ const AddCustomDiceModal = ({
     useState<string>(defaultColors.number);
 
   const startOpenAnimation = useCallback(() => {
+    'worklet';
     scale.value = withSpring(1, { damping: 30, stiffness: 180 });
     opacity.value = withTiming(1, { duration: 250 });
   }, [scale, opacity]);
 
   const startCloseAnimation = useCallback(() => {
+    'worklet';
     scale.value = withSpring(0.5, { damping: 20, stiffness: 150 }, () => {
       if (onClose) {
         scheduleOnRN(onClose);
@@ -97,7 +103,9 @@ const AddCustomDiceModal = ({
 
   useEffect(() => {
     if (visible) {
-      startOpenAnimation();
+      requestAnimationFrame(() => {
+        startOpenAnimation();
+      });
     } else {
       scale.value = 0.5;
       opacity.value = 0;
@@ -119,6 +127,16 @@ const AddCustomDiceModal = ({
       subscription?.remove();
     };
   }, [visible, startCloseAnimation]);
+
+  useEffect(() => {
+    if (visible) {
+      requestAnimationFrame(() => {
+        setShowPreview(true);
+      });
+    } else {
+      setShowPreview(false);
+    }
+  }, [visible]);
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -216,9 +234,11 @@ const AddCustomDiceModal = ({
                   selectedNumberColor={selectedDiceNumberColor}
                   setSelectedNumberColor={setSelectedDiceNumberColor}
                 />
-                <View className="h-full w-1/2 rounded-xl p-2">
-                  <DicePreview config={customDiceConfig} />
-                </View>
+                {showPreview && (
+                  <View className="h-full w-1/2 rounded-xl p-2">
+                    <DicePreview config={customDiceConfig} />
+                  </View>
+                )}
               </View>
               <View className="h-[20%] w-full">
                 <View className="w-full h-full justify-center">
@@ -239,8 +259,8 @@ const AddCustomDiceModal = ({
                           <DiceAddMenuItem
                             item={item}
                             isOpen={visible}
-                            menuHeight={modalHeight / 8}
-                            itemSize={(modalWidth * 0.7) / diceItemTypes.length}
+                            menuHeight={menuHeight}
+                            itemSize={itemSize}
                             onPress={() =>
                               setSelectedDiceType(item.type as DiceType)
                             }

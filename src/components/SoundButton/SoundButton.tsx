@@ -36,9 +36,7 @@ const SoundButton = ({ isMenuOpen, parentSize }: SoundButtonProps) => {
 
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-  const gradientColors = isMuted
-    ? ['#2e080d', '#7d1f09']
-    : ['#0d2e12', '#1f7d32'];
+  const gradientColors = ['#2e080d', '#7d1f09'];
 
   return (
     <View

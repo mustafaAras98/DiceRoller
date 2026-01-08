@@ -17,14 +17,6 @@ import AddCustomDiceModal from '../Modals/AddCustomDice/AddCustomDiceModal';
 import AddButton from './AddButton';
 import DiceMenu from './DiceMenu';
 
-const shadowStyle = {
-  shadowColor: '#ffff22',
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.2,
-  shadowRadius: 1.41,
-  elevation: 2,
-};
-
 const animationConfig = {
   duration: 200,
   rotationDegree: 45,
@@ -139,18 +131,13 @@ const DiceAddMenuOverlay = ({
       <View
         className="absolute w-1/6 aspect-square justify-center items-center rounded-2xl overflow-hidden"
         onLayout={onLayout}
-        style={[shadowStyle, buttonPosition]}
+        style={[buttonPosition]}
       >
         <AddButton onPress={toggleMenu} rotation={rotation} size={size} />
       </View>
       <Animated.View
         className="absolute bg-orange-950 rounded-2xl"
-        style={[
-          { height: size.height },
-          menuAnimatedStyle,
-          menuPosition,
-          shadowStyle,
-        ]}
+        style={[{ height: size.height }, menuAnimatedStyle, menuPosition]}
         pointerEvents={isOpen ? 'auto' : 'none'}
       >
         <DiceMenu
