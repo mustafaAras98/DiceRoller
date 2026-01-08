@@ -28,7 +28,7 @@ export const DiceGridSingleCanvas = memo(
       const vFov = (baseFov * Math.PI) / 180;
       const worldHeight = 2 * Math.tan(vFov / 2) * cameraZ;
       const aspect = canvasWidth / canvasHeight;
-      const worldWidth = worldHeight * aspect * 0.98;
+      const worldWidth = worldHeight * aspect * 0.95;
 
       const cellWorldWidth = worldWidth / cols;
       const cellWorldHeight = worldHeight / rows;

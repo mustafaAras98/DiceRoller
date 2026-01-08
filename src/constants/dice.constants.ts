@@ -98,8 +98,8 @@ export const lerpRotation = (
 export const diceSizes: Record<DiceType, number> = {
   [DiceType.D2]: 0.5,
   [DiceType.D4]: 0.65,
-  [DiceType.D6]: 0.8,
-  [DiceType.D20]: 0.6,
+  [DiceType.D6]: 0.7,
+  [DiceType.D20]: 0.55,
 };
 
 export const getDefaultSizeForDiceType = (diceType: DiceType): number => {

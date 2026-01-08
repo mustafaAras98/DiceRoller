@@ -1,6 +1,8 @@
 import { memo, useMemo } from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { DiceModel } from '../lib/models/dice.model';
+
+import { Ionicons } from '@expo/vector-icons';
 
 interface DiceGridOverlayProps {
   dices: DiceModel[];
@@ -66,20 +68,31 @@ export const DiceGridOverlay = memo(
             >
               {onRollSingle && (
                 <TouchableOpacity
-                  className="absolute bg-accent/50 w-8 aspect-square top-0 left-0 justify-center items-center rounded-full"
-                  hitSlop={20}
+                  className="absolute w-8 aspect-square top-0 left-0 justify-center items-center rounded-full"
+                  hitSlop={10}
                   onPress={() => onRollSingle(index)}
                   disabled={dice.isRolling}
                 >
-                  <Text className="text-white text-lg font-bold">🎲</Text>
+                  <Ionicons
+                    adjustsFontSizeToFit
+                    name="dice"
+                    size={24}
+                    color="white"
+                  />
                 </TouchableOpacity>
               )}
               {dices.length > 1 && (
                 <Pressable
+                  hitSlop={10}
                   onPress={() => onRemoveDice(index)}
-                  className="absolute w-8 aspect-square bg-red-500/90 right-0 top-0 rounded-full justify-center items-center"
+                  className="absolute aspect-square  right-0 top-0 rounded-full justify-center items-center"
                 >
-                  <Text className="text-white text-lg font-bold">x</Text>
+                  <Ionicons
+                    adjustsFontSizeToFit
+                    name="close-circle"
+                    size={24}
+                    color="white"
+                  />
                 </Pressable>
               )}
             </View>
