@@ -1,13 +1,13 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { DiceModel, rollDice } from '../lib/models/dice.model';
+import { DiceModel, rollDice } from '@/src/lib/models/dice.model';
 
 import { DiceGridOverlay } from './DiceGridOverlay';
 import { DiceGridSingleCanvas } from './DiceGridSingleCanvas';
 
+import { useAudio } from '@/src/context/AudioContext';
 import { useAudioPlayer } from 'expo-audio';
-import { useAudio } from '../context/AudioContext';
 
 interface DiceGridProps {
   height: number;
@@ -22,10 +22,10 @@ const DiceGrid = memo(
     const { isMuted } = useAudio();
 
     const rollSingleDiceSound = useAudioPlayer(
-      require('../assets/Sounds/singleDice.mp3'),
+      require('@/src/assets/Sounds/singleDice.mp3'),
     );
     const rollMultipleDiceSound = useAudioPlayer(
-      require('../assets/Sounds/multipleDice.mp3'),
+      require('@/src/assets/Sounds/multipleDice.mp3'),
     );
 
     const { rows, cols } = useMemo(() => {

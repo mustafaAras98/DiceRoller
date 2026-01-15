@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { LayoutRectangle, View } from 'react-native';
 
 import DiceAddMenuOverlay from '../components/DiceAddMenuItem/DiceAddMenuOverlay';
-import DiceGrid from '../components/DiceGrid';
+import DiceGrid from '../components/DiceGrid/DiceGrid';
 import SoundButton from '../components/SoundButton/SoundButton';
 
 import { createDice } from '../lib/factories/dice.factory';
