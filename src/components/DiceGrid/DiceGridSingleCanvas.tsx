@@ -1,8 +1,8 @@
 import { Canvas as ThreeCanvas } from '@react-three/fiber/native';
 import { memo, useMemo } from 'react';
 
-import { DiceStatus } from '../constants/dice.constants';
-import DynamicDice from './Dice/DynamicDice';
+import { DiceStatus } from '@/src/constants/dice.constants';
+import DynamicDice from '../Dice/DynamicDice';
 
 interface DiceGridSingleCanvasProps {
   dices: any[];

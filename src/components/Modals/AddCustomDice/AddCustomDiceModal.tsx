@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   AppState,
   AppStateStatus,
   Dimensions,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 
 import Animated, {
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -18,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import DiceAddMenuItem from '../../DiceAddMenuItem/DiceAddMenuItem';
 import GradientBackground from '../../GradientBackground/LinearGradientBackground';
 import DicePreview from './DicePreview';
 import DiceSettings from './DiceSettings';
@@ -29,7 +32,6 @@ import { DiceTextures } from '../../../lib/models/dice.textures';
 import { diceAddMenuItems } from '@/src/constants/dice.constants';
 
 import { useDebounce } from '@/src/hooks/useDebounce';
-import DiceAddMenuItem from '../../DiceAddMenuItem/DiceAddMenuItem';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
@@ -66,7 +68,7 @@ const AddCustomDiceModal = ({
   const scale = useSharedValue(0.5);
   const opacity = useSharedValue(0);
 
-  const [showPreview, setShowPreview] = useState(false);
+  const [isContentReady, setIsContentReady] = useState(false);
 
   const [selectedTexture, setSelectedTexture] = useState<string>(
     diceTextureOptions[0].value,
@@ -82,12 +84,18 @@ const AddCustomDiceModal = ({
 
   const startOpenAnimation = useCallback(() => {
     'worklet';
-    scale.value = withSpring(1, { damping: 30, stiffness: 180 });
+    scale.value = withSpring(1, { damping: 30, stiffness: 180 }, (finished) => {
+      if (finished) {
+        runOnJS(setIsContentReady)(true);
+      }
+    });
     opacity.value = withTiming(1, { duration: 250 });
   }, [scale, opacity]);
 
   const startCloseAnimation = useCallback(() => {
     'worklet';
+    runOnJS(setIsContentReady)(false);
+
     scale.value = withSpring(0.5, { damping: 20, stiffness: 150 }, () => {
       if (onClose) {
         scheduleOnRN(onClose);
@@ -103,10 +111,9 @@ const AddCustomDiceModal = ({
 
   useEffect(() => {
     if (visible) {
-      requestAnimationFrame(() => {
-        startOpenAnimation();
-      });
+      startOpenAnimation();
     } else {
+      setIsContentReady(false);
       scale.value = 0.5;
       opacity.value = 0;
     }
@@ -128,16 +135,6 @@ const AddCustomDiceModal = ({
     };
   }, [visible, startCloseAnimation]);
 
-  useEffect(() => {
-    if (visible) {
-      requestAnimationFrame(() => {
-        setShowPreview(true);
-      });
-    } else {
-      setShowPreview(false);
-    }
-  }, [visible]);
-
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
@@ -151,6 +148,8 @@ const AddCustomDiceModal = ({
   const debouncedNumberColor = useDebounce(selectedDiceNumberColor, 200);
 
   const customDiceConfig = useMemo(() => {
+    if (!isContentReady) return null;
+
     const selectedTextureObj =
       DiceTextures[selectedTexture] ||
       DiceTextures[diceTextureOptions[0].value];
@@ -169,6 +168,7 @@ const AddCustomDiceModal = ({
       diceNumberTextures: preset.diceNumberTextures || [],
     };
   }, [
+    isContentReady,
     selectedTexture,
     selectedDiceType,
     debouncedDiceColor,
@@ -176,8 +176,10 @@ const AddCustomDiceModal = ({
   ]);
 
   const handleConfirm = () => {
-    onConfirm(customDiceConfig);
-    startCloseAnimation();
+    if (customDiceConfig) {
+      onConfirm(customDiceConfig);
+      startCloseAnimation();
+    }
   };
 
   const currentTextureLabel =
@@ -224,20 +226,32 @@ const AddCustomDiceModal = ({
                   ✕
                 </Text>
               </Pressable>
+
               <View className="flex-row h-[60%] w-full mt-6">
-                <DiceSettings
-                  textureOptions={textureLabels}
-                  selectedTexture={currentTextureLabel}
-                  setSelectedTexture={handleTextureChange}
-                  selectedDiceColor={selectedDiceColor}
-                  setSelectedDiceColor={setSelectedDiceColor}
-                  selectedNumberColor={selectedDiceNumberColor}
-                  setSelectedNumberColor={setSelectedDiceNumberColor}
-                />
-                {showPreview && (
-                  <View className="h-full w-1/2 rounded-xl p-2">
-                    <DicePreview config={customDiceConfig} />
+                {!isContentReady ? (
+                  <View className="flex-1 justify-center items-center">
+                    <ActivityIndicator size="large" color="#f5701d" />
+                    <Text className="text-white/70 mt-2 font-medium">
+                      Loading Preview...
+                    </Text>
                   </View>
+                ) : (
+                  <>
+                    <DiceSettings
+                      textureOptions={textureLabels}
+                      selectedTexture={currentTextureLabel}
+                      setSelectedTexture={handleTextureChange}
+                      selectedDiceColor={selectedDiceColor}
+                      setSelectedDiceColor={setSelectedDiceColor}
+                      selectedNumberColor={selectedDiceNumberColor}
+                      setSelectedNumberColor={setSelectedDiceNumberColor}
+                    />
+                    {customDiceConfig && (
+                      <View className="h-full w-1/2 rounded-xl p-2">
+                        <DicePreview config={customDiceConfig} />
+                      </View>
+                    )}
+                  </>
                 )}
               </View>
               <View className="h-[20%] w-full">
@@ -274,7 +288,10 @@ const AddCustomDiceModal = ({
               <View className="h-[15%] w-full justify-center items-center p-2 mb-2">
                 <Pressable
                   onPress={handleConfirm}
-                  className="bg-amber-700 rounded-xl w-2/3 h-full justify-center items-center active:opacity-80"
+                  disabled={!isContentReady}
+                  className={`rounded-xl w-2/3 h-full justify-center items-center active:opacity-80 ${
+                    !isContentReady ? 'bg-amber-700/50' : 'bg-amber-700'
+                  }`}
                 >
                   <Text className="text-lg font-bold text-white">Add Dice</Text>
                 </Pressable>

@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Pressable, TouchableOpacity, View } from 'react-native';
-import { DiceModel } from '../lib/models/dice.model';
 
+import { DiceModel } from '@/src/lib/models/dice.model';
 import { Ionicons } from '@expo/vector-icons';
 
 interface DiceGridOverlayProps {
